@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Global Logistics | ASEAN Road Freight Strategy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .slide {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+            position: relative; /* Needed for the question indicator */
+        }
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+        .bg-gradient-sgl {
+            background: linear-gradient(135deg, #0d1b2a 0%, #005A87 100%);
+        }
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 100%;
+            width: 100%;
+        }
+        /* Enhanced Animation System */
+        .fade-in-content > * {
+            opacity: 0;
+            transform: translateY(25px);
+            animation: fadeInUp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Staggered animation delays */
+        .fade-in-content > *:nth-child(1) { animation-delay: 0.1s; }
+        .fade-in-content > *:nth-child(2) { animation-delay: 0.25s; }
+        .fade-in-content > *:nth-child(3) { animation-delay: 0.4s; }
+        .fade-in-content > *:nth-child(4) { animation-delay: 0.55s; }
+        .fade-in-content > *:nth-child(5) { animation-delay: 0.7s; }
+
+        .gradient-text {
+            background: -webkit-linear-gradient(45deg, #3a86ff, #8338ec);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtle-bg {
+             background-color: #f8f9fa;
+             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%23e9ecef' fill-opacity='0.4'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41 1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .q-indicator {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            background-color: #eef2ff;
+            color: #4338ca;
+            font-size: 0.875rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            border: 2px solid #c7d2fe;
+        }
+
+        /* Simulator Styles */
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; background: #4f46e5; border-radius: 50%; cursor: pointer; border: 4px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.2s; }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        .choice-input:checked + label { background-color: #4f46e5; color: white; border-color: #4338ca; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4); transform: translateY(-2px); }
+        .choice-label { transition: all 0.2s ease-in-out; }
+        .tooltip-container { position: relative; display: inline-block; }
+        .tooltip-text { visibility: hidden; width: 220px; background-color: #1f2937; color: #fff; text-align: left; border-radius: 6px; padding: 8px; position: absolute; z-index: 1; bottom: 125%; left: 50%; margin-left: -110px; opacity: 0; transition: opacity 0.3s; font-size: 12px; font-weight: normal; }
+        .tooltip-container:hover .tooltip-text { visibility: visible; opacity: 1; }
+        .gauge-container { position: relative; width: 100px; height: 100px; }
+        .gauge-bg, .gauge-fg { fill: none; stroke-width: 12; }
+        .gauge-bg { stroke: #e5e7eb; }
+        .gauge-fg { stroke: #4f46e5; stroke-linecap: round; transform-origin: 50% 50%; transform: rotate(-90deg); transition: stroke-dashoffset 0.5s ease-out; }
+        .gauge-text { font-size: 20px; font-weight: 700; fill: #1e293b; }
+    </style>
+</head>
+<body class="bg-slate-200 flex flex-col h-screen overflow-hidden">
+
+    <main id="presentation-container" class="flex-grow relative w-full h-full bg-white">
+
+        <!-- Slide 1: Title -->
+        <div class="slide active h-full w-full bg-gradient-sgl flex-col justify-center items-center text-white p-8">
+            <div class="absolute inset-0 bg-cover bg-center opacity-10" style="background-image: url('https://www.scangl.com/media/0cjdj30f/sgl_graphics_dark-blue_highres.png');"></div>
+            <div class="text-center fade-in-content z-10">
+                <svg class="w-24 h-24 mx-auto mb-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" fill="#FFFFFF"/></svg>
+                <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-4">Scan Global Logistics</h1>
+                <p class="text-xl md:text-3xl font-light text-gray-200">Road to Future Success in ASEAN</p>
+                <p class="text-sm text-gray-400 mt-8">Strategic Analysis & Recommendation | October 2023</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Executive Summary -->
+        <div class="slide h-full w-full bg-white flex-col justify-center items-center p-4 md:p-12 subtle-bg">
+            <div class="fade-in-content w-full max-w-6xl">
+                <div class="text-center">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">Executive Summary</h2>
+                    <p class="text-lg text-slate-500 mb-12">A strategic pivot to capture growth and build resilience.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-lg"><h3 class="text-xl font-semibold text-slate-900 mb-2">The Challenge: Market Problem</h3><p class="text-slate-600">SGL faces declining revenues in its core Air & Sea segments due to high market volatility, exposing a need for strategic diversification to ensure stable growth.</p></div>
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-lg"><h3 class="text-xl font-semibold text-slate-900 mb-2">The Opportunity: Road Freight</h3><p class="text-slate-600">Enter the large and rapidly growing ASEAN cross-border road market to fill a critical gap in the service portfolio and build resilience.</p></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-lg">
+                        <h3 class="text-xl font-semibold text-slate-700 mb-4 text-center">SGL Group Performance (€ Million)</h3>
+                        <div class="chart-container" style="height: 250px;"><canvas id="summaryPerformanceChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 3: Q1. ASEAN Landscape & Singapore's Role -->
+        <div class="slide h-full w-full bg-white lg:flex-row items-center justify-center p-4 md:p-12 subtle-bg">
+            <div class="q-indicator">Answering Q1</div>
+            <div class="w-full lg:w-1/2 p-4 fade-in-content">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">ASEAN Landscape & Singapore's Role</h2>
+                <p class="text-lg text-slate-500 mb-10"><span class="gradient-text font-semibold">A convergence</span> of market growth and favorable conditions.</p>
+                <div class="space-y-4">
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-md"><h4 class="font-semibold text-green-700 text-lg mb-1">Strengths: Growth & Connectivity</h4><p class="text-slate-600">High intra-regional trade (22.3%) and major infrastructure projects create dense trade lanes.</p></div>
+                     <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-md"><h4 class="font-semibold text-orange-700 text-lg mb-1">Challenges: Fragmentation</h4><p class="text-slate-600">The market is filled with small, inefficient operators, creating an opportunity for a reliable, scaled provider like SGL.</p></div>
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-md"><h4 class="font-semibold text-blue-700 text-lg mb-1">Singapore's Position</h4><p class="text-slate-600">Acts as the premier trans-shipment hub, consolidating cargo and providing high-value services that mitigate regional fragmentation.</p></div>
+                </div>
+            </div>
+            <div class="w-full lg:w-1/2 p-4 h-full flex flex-col items-center justify-center fade-in-content"><h3 class="text-xl font-semibold text-slate-700 mb-4">ASEAN Road Freight Market Growth</h3><div class="chart-container" style="height: 350px; max-width: 500px;"><canvas id="marketGrowthChart"></canvas></div></div>
+        </div>
+
+        <!-- Slide 4: Dominance of Road Freight -->
+        <div class="slide h-full w-full bg-white flex-col items-center justify-center p-4 md:p-12 subtle-bg">
+            <div class="text-center fade-in-content w-full max-w-6xl">
+                 <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">The Dominance of Road Freight</h2>
+                 <p class="text-lg text-slate-500 mb-8">Data from across the region shows road is the undisputed primary mode of transport.</p>
+                 <div class="chart-container" style="height: 500px;"><canvas id="freightModeChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Q2. Transport Mode Comparison -->
+        <div class="slide h-full w-full bg-white flex-col items-center justify-center p-4 md:p-12 subtle-bg">
+            <div class="q-indicator">Answering Q2</div>
+            <div class="fade-in-content w-full max-w-7xl">
+                 <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2 text-center">Transport Mode Comparison</h2>
+                 <p class="text-lg text-slate-500 mb-12 text-center">Visualizing the trade-offs and analyzing the details for each transport mode.</p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="chart-container" style="height: 400px;"><canvas id="modeComparisonChart"></canvas></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                        <!-- Road Card -->
+                        <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-md">
+                            <h4 class="font-bold text-blue-600">Road 🚚</h4>
+                            <p class="text-xs text-slate-600 mt-1"><strong class="text-green-600">Pros:</strong> Ultimate flexibility, door-to-door. <br><strong class="text-orange-600">Cons:</strong> Prone to delays, infrastructure dependent.</p>
+                        </div>
+                        <!-- Sea Card -->
+                        <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-md">
+                            <h4 class="font-bold text-teal-600">Sea 🚢</h4>
+                            <p class="text-xs text-slate-600 mt-1"><strong class="text-green-600">Pros:</strong> Highest capacity, cost-effective. <br><strong class="text-orange-600">Cons:</strong> Slow, volatile, port congestion.</p>
+                        </div>
+                        <!-- Air Card -->
+                        <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-md">
+                            <h4 class="font-bold text-purple-600">Air ✈️</h4>
+                            <p class="text-xs text-slate-600 mt-1"><strong class="text-green-600">Pros:</strong> Fastest, high security. <br><strong class="text-orange-600">Cons:</strong> Most expensive, limited capacity.</p>
+                        </div>
+                        <!-- Rail Card -->
+                        <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-md">
+                            <h4 class="font-bold text-slate-600">Rail 🚆</h4>
+                            <p class="text-xs text-slate-600 mt-1"><strong class="text-green-600">Pros:</strong> Efficient for bulk, greener than road. <br><strong class="text-orange-600">Cons:</strong> Inflexible network, last-mile needed.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Q3. Multi-Criteria Decision Framework -->
+        <div class="slide h-full w-full bg-white flex-col items-center justify-center p-4 md:p-12 subtle-bg">
+             <div class="q-indicator">Answering Q3</div>
+             <div class="text-center fade-in-content w-full max-w-7xl">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">Multi-Criteria Decision Framework</h2>
+                <p class="text-lg text-slate-500 mb-12">A structured approach to evaluating the road freight opportunity.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-lg hover:shadow-xl transition-shadow duration-300"><div class="flex items-center text-blue-600 mb-4"><svg class="w-8 h-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg><h3 class="text-xl font-semibold text-slate-800">1. Strategic Objectives</h3></div><ul class="space-y-2 text-slate-600 list-disc list-inside"><li><strong>Growth:</strong> Tap into the $160B (2030) market.</li><li><strong>Customer Service:</strong> Offer integrated, end-to-end solutions.</li><li><strong>Sustainability:</strong> Differentiate with a green logistics offering.</li><li><strong>Risk Management:</strong> Diversify revenue away from volatile sea/air markets.</li></ul></div>
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-lg hover:shadow-xl transition-shadow duration-300"><div class="flex items-center text-blue-600 mb-4"><svg class="w-8 h-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg><h3 class="text-xl font-semibold text-slate-800">2. Market & Regulatory</h3></div><ul class="space-y-2 text-slate-600 list-disc list-inside"><li><strong>Market Size:</strong> Addressable segments in e-commerce, auto, agriculture.</li><li><strong>Competition:</strong> Compete against established players and fragmented operators.</li><li><strong>Regulations:</strong> Favorable environment created by ACTS and RCEP.</li></ul></div>
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-lg hover:shadow-xl transition-shadow duration-300"><div class="flex items-center text-blue-600 mb-4"><svg class="w-8 h-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg><h3 class="text-xl font-semibold text-slate-800">3. Internal Capabilities</h3></div><ul class="space-y-2 text-slate-600 list-disc list-inside"><li><strong>Operational Strength:</strong> Leverage existing network of 8 ASEAN offices.</li><li><strong>Digital Readiness:</strong> Utilize SCAN WMS/BIZZ, invest in AI control towers.</li><li><strong>Current Customers:</strong> Cross-sell to MNCs (Dell, Intel, P&G).</li><li><strong>New Customers:</strong> Attract SMEs underserved by large players.</li></ul></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Q4. Recommendation -->
+        <div class="slide h-full w-full bg-white flex-col justify-center items-center text-white p-8 subtle-bg">
+            <div class="q-indicator">Answering Q4</div>
+            <div class="text-center fade-in-content w-full max-w-7xl">
+                <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-slate-800 animate-pulse"><span class="gradient-text">RECOMMENDATION: LAUNCH</span></h2>
+                <p class="text-xl md:text-2xl font-light text-slate-500 mb-12">Strategically enter the ASEAN cross-border road freight market.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-slate-800">
+                    <div class="bg-white p-6 rounded-lg border border-slate-200 shadow-lg"><h3 class="font-bold text-lg mb-2">Diversify & Grow</h3><p class="text-sm text-slate-600">Capture a new revenue stream in a high-growth market to offset core market volatility.</p></div>
+                    <div class="bg-white p-6 rounded-lg border border-slate-200 shadow-lg"><h3 class="font-bold text-lg mb-2">Create Synergy</h3><p class="text-sm text-slate-600">Provide the "missing link" for true end-to-end multimodal solutions, strengthening Air & Sea offerings.</p></div>
+                    <div class="bg-white p-6 rounded-lg border border-slate-200 shadow-lg"><h3 class="font-bold text-lg mb-2">Gain Competitive Edge</h3><p class="text-sm text-slate-600">Differentiate from fragmented players with a reliable, tech-enabled, sustainable service.</p></div>
+                    <div class="bg-white p-6 rounded-lg border border-slate-200 shadow-lg"><h3 class="font-bold text-lg mb-2">Leverage Assets</h3><p class="text-sm text-slate-600">Utilize the existing network of 8 ASEAN offices, client base, and European expertise.</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: NEW - Q4. Strategic Rationale -->
+        <div class="slide h-full w-full bg-white flex-col justify-center items-center p-4 md:p-12 subtle-bg">
+            <div class="q-indicator">Answering Q4</div>
+            <div class="text-center fade-in-content w-full max-w-6xl">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">Strategic Rationale: A Balanced View</h2>
+                <p class="text-lg text-slate-500 mb-12">Weighing the strategic imperatives against the operational realities.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+                    <div class="bg-white p-6 rounded-xl border-l-4 border-green-500 shadow-lg">
+                        <h3 class="text-2xl font-semibold text-green-700 mb-4">Why Launch Road Freight</h3>
+                        <ul class="space-y-3 text-slate-600">
+                            <li class="flex items-start"><span class="mr-3 mt-1 text-green-500">✓</span><strong>Build Resilience:</strong> Diversify away from volatile sea/air freight and create a stable, regional revenue stream.</li>
+                            <li class="flex items-start"><span class="mr-3 mt-1 text-green-500">✓</span><strong>Enhance Value Proposition:</strong> Offer true end-to-end, multimodal solutions that solve complex customer problems.</li>
+                            <li class="flex items-start"><span class="mr-3 mt-1 text-green-500">✓</span><strong>Capture Dominant Mode:</strong> Proactively invest in the region's primary mode of transport, securing long-term market share.</li>
+                        </ul>
+                    </div>
+                     <div class="bg-white p-6 rounded-xl border-l-4 border-orange-500 shadow-lg">
+                        <h3 class="text-2xl font-semibold text-orange-700 mb-4">Key Risks & Considerations</h3>
+                        <ul class="space-y-3 text-slate-600">
+                            <li class="flex items-start"><span class="mr-3 mt-1 text-orange-500">✗</span><strong>Capital Intensive:</strong> Requires significant investment in assets, technology, and personnel to compete at scale.</li>
+                            <li class="flex items-start"><span class="mr-3 mt-1 text-orange-500">✗</span><strong>Execution Complexity:</strong> Navigating customs, competition, and infrastructure across multiple countries is challenging.</li>
+                            <li class="flex items-start"><span class="mr-3 mt-1 text-orange-500">✗</span><strong>Profitability Hurdles:</strong> Success is highly dependent on solving the LTL consolidation and empty backhaul problems.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Slide 9: Q5. Blueprint for Profitability -->
+        <div class="slide h-full w-full bg-white flex-col justify-center items-center p-4 md:p-12 subtle-bg">
+            <div class="q-indicator">Answering Q5</div>
+            <div class="text-center fade-in-content w-full max-w-6xl">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">A Blueprint for Profitability</h2>
+                <p class="text-lg text-slate-500 mb-12">Overcoming LTL and empty backhaul challenges.</p>
+                <div class="w-full relative">
+                    <div class="hidden md:block absolute top-12 left-0 w-full h-1 bg-blue-200 rounded-full"></div>
+                    <div class="flex flex-col md:flex-row justify-between items-start space-y-8 md:space-y-0 relative">
+                        <div class="text-center w-full md:w-56"><div class="relative mb-3"><div class="w-24 h-24 rounded-full bg-white text-blue-600 flex items-center justify-center mx-auto z-10 relative border-4 border-blue-500 shadow-lg"><svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4M4 7l8 5 8-5"></path></svg></div></div><h4 class="font-semibold text-slate-800 text-lg">Consolidation Hubs</h4><p class="text-sm text-slate-500">Use warehouses to turn LTL into profitable FTL.</p></div>
+                        <div class="text-center w-full md:w-56"><div class="relative mb-3"><div class="w-24 h-24 rounded-full bg-white text-blue-600 flex items-center justify-center mx-auto z-10 relative border-4 border-blue-500 shadow-lg"><svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg></div></div><h4 class="font-semibold text-slate-800 text-lg">Tech Optimization</h4><p class="text-sm text-slate-500">Use TMS for route planning and securing backhaul cargo.</p></div>
+                        <div class="text-center w-full md:w-56"><div class="relative mb-3"><div class="w-24 h-24 rounded-full bg-white text-blue-600 flex items-center justify-center mx-auto z-10 relative border-4 border-blue-500 shadow-lg"><svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg></div></div><h4 class="font-semibold text-slate-800 text-lg">Two-Way Trade Lanes</h4><p class="text-sm text-slate-500">Focus on balanced routes like China-ASEAN supply chains.</p></div>
+                        <div class="text-center w-full md:w-56"><div class="relative mb-3"><div class="w-24 h-24 rounded-full bg-white text-blue-600 flex items-center justify-center mx-auto z-10 relative border-4 border-blue-500 shadow-lg"><svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-12v4m-2-2h4m5 4v4m-2-2h4M17 3l4 4M3 17l4 4"></path></svg></div></div><h4 class="font-semibold text-slate-800 text-lg">Value-Added Services</h4><p class="text-sm text-slate-500">Offer customs, warehousing, and insurance for higher margins.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slide 10: Q6. The Sustainability Advantage -->
+        <div class="slide h-full w-full bg-white lg:flex-row items-center justify-center p-4 md:p-12 subtle-bg">
+            <div class="q-indicator">Answering Q6</div>
+            <div class="w-full lg:w-1/2 p-4 text-left fade-in-content">
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-4">The Sustainability Advantage</h2>
+                <p class="text-lg text-slate-600 mb-6">SGL's commitment to ESG is a powerful differentiator. <span class="gradient-text font-semibold">Will clients pay a premium?</span></p>
+                <div class="space-y-4">
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-md"><h4 class="font-semibold text-green-700 text-lg mb-1">Yes, Key Segments Will Pay</h4><p class="text-slate-600">Large MNCs with public ESG mandates are actively seeking sustainable partners and are willing to invest in green supply chains to meet their corporate goals.</p></div>
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-md"><h4 class="font-semibold text-slate-800 text-lg mb-1">Strategy: Target the Willing</h4><p class="text-slate-600">Initially focus the premium green offering on multinational corporations, building a strong business case and reputation as the leading sustainable provider in the region.</p></div>
+                </div>
+            </div>
+             <div class="w-full lg:w-1/2 p-4 h-full flex flex-col items-center justify-center fade-in-content"><h3 class="text-xl font-semibold text-slate-700 mb-4">Logistics Provider Market</h4><div class="chart-container" style="height: 350px; max-width: 350px;"><canvas id="sustainabilityChart"></canvas></div></div>
+        </div>
+
+        <!-- Slide 11: Initiative Simulator -->
+        <div class="slide h-full w-full bg-white flex-col justify-center items-center p-4 md:p-12 subtle-bg">
+             <div class="flex-grow bg-slate-100 rounded-2xl p-4 sm:p-6 fade-in-content w-full">
+                 <div class="text-center mb-4">
+                     <h2 class="text-3xl font-bold text-slate-800">ASEAN Road-Freight Initiative Simulator</h2>
+                     <p class="text-md text-slate-500">Model your launch strategy and project the 3-year outcomes.</p>
+                 </div>
+                 <div class="grid lg:grid-cols-5 gap-6">
+                     <!-- INPUTS -->
+                     <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-lg border space-y-4">
+                         <div>
+                             <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">1. Capital Investment 
+                                 <div class="tooltip-container">
+                                     <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                     <span class="tooltip-text">Defines the 3-year capital expenditure for fleet, technology, and network expansion.</span>
+                                 </div>
+                             </h3>
+                             <input type="range" id="investmentSlider" min="1" max="3" value="2" class="w-full h-3 bg-indigo-200 rounded-lg appearance-none cursor-pointer mt-2">
+                             <div class="flex justify-between text-xs font-medium text-slate-500 mt-1"><span>Conservative</span><span>Balanced</span><span>Aggressive</span></div>
+                             <p class="text-center text-indigo-600 font-bold text-xl mt-1" id="investmentLabel"></p>
+                         </div>
+                         <div>
+                             <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">2. Strategic Focus
+                                 <div class="tooltip-container">
+                                     <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                     <span class="tooltip-text"><strong>LTL:</strong> High-margin, complex SME market. <strong>FTL:</strong> High-volume scale with large clients. <strong>EV:</strong> Premium, sustainability-first offering for MNCs.</span>
+                                 </div>
+                             </h3>
+                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
+                                 <div><input type="radio" name="focus" id="focusLTL" value="ltl" class="choice-input hidden" checked><label for="focusLTL" class="choice-label block text-center cursor-pointer py-2 px-1 border-2 border-slate-200 rounded-lg font-semibold text-slate-600">LTL (Margin)</label></div>
+                                 <div><input type="radio" name="focus" id="focusFTL" value="ftl" class="choice-input hidden"><label for="focusFTL" class="choice-label block text-center cursor-pointer py-2 px-1 border-2 border-slate-200 rounded-lg font-semibold text-slate-600">FTL (Scale)</label></div>
+                                 <div><input type="radio" name="focus" id="focusEV" value="ev" class="choice-input hidden"><label for="focusEV" class="choice-label block text-center cursor-pointer py-2 px-1 border-2 border-slate-200 rounded-lg font-semibold text-slate-600">EV (Premium)</label></div>
+                             </div>
+                         </div>
+                         <div>
+                             <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">3. Corridor Rollout
+                                 <div class="tooltip-container">
+                                     <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                     <span class="tooltip-text"><strong>Core:</strong> SG-MY-TH. <strong>Vietnam:</strong> High-growth manufacturing hub. <strong>China:</strong> Connects to the North-South corridor.</span>
+                                 </div>
+                             </h3>
+                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
+                                 <div><input type="checkbox" name="corridor" id="corridorCore" value="core" class="choice-input hidden" checked><label for="corridorCore" class="choice-label block text-center cursor-pointer py-2 px-1 border-2 border-slate-200 rounded-lg font-semibold text-slate-600">Core</label></div>
+                                 <div><input type="checkbox" name="corridor" id="corridorVN" value="vn" class="choice-input hidden"><label for="corridorVN" class="choice-label block text-center cursor-pointer py-2 px-1 border-2 border-slate-200 rounded-lg font-semibold text-slate-600">Vietnam</label></div>
+                                 <div><input type="checkbox" name="corridor" id="corridorCN" value="cn" class="choice-input hidden"><label for="corridorCN" class="choice-label block text-center cursor-pointer py-2 px-1 border-2 border-slate-200 rounded-lg font-semibold text-slate-600">China</label></div>
+                             </div>
+                         </div>
+                     </div>
+                     <!-- OUTPUTS -->
+                     <div class="lg:col-span-3 bg-slate-800 text-white p-5 rounded-xl shadow-2xl">
+                          <h3 class="font-bold text-lg mb-4 text-slate-300">Projected 3-Year Outcomes</h3>
+                          <div class="flex flex-col md:flex-row gap-4">
+                            <div class="flex-grow">
+                                <div class="chart-container h-48"><canvas id="simulatorChart"></canvas></div>
+                            </div>
+                            <div class="flex md:flex-col justify-around gap-4">
+                                <div class="text-center">
+                                    <div class="gauge-container mx-auto">
+                                        <svg viewBox="0 0 100 100">
+                                            <circle class="gauge-bg" cx="50" cy="50" r="44"></circle>
+                                            <circle id="resilienceGauge" class="gauge-fg" cx="50" cy="50" r="44" pathLength="100"></circle>
+                                        </svg>
+                                        <div id="resilienceOutput" class="absolute inset-0 flex items-center justify-center gauge-text"></div>
+                                    </div>
+                                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mt-2">Resilience</p>
+                                </div>
+                                 <div class="text-center">
+                                    <div class="gauge-container mx-auto">
+                                        <svg viewBox="0 0 100 100">
+                                            <circle class="gauge-bg" cx="50" cy="50" r="44"></circle>
+                                            <circle id="esgGauge" class="gauge-fg !stroke-teal-500" cx="50" cy="50" r="44" pathLength="100"></circle>
+                                        </svg>
+                                        <div id="esgOutput" class="absolute inset-0 flex items-center justify-center gauge-text"></div>
+                                    </div>
+                                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mt-2">ESG Score</p>
+                                </div>
+                            </div>
+                          </div>
+                          <div class="mt-4 bg-slate-700/50 p-3 rounded-lg">
+                               <h4 class="font-semibold text-slate-300 text-sm">Strategic Analysis</h4>
+                               <p class="text-xs mt-1 text-slate-400" id="riskOutput"></p>
+                          </div>
+                     </div>
+                 </div>
+             </div>
+        </div>
+
+        <!-- Slide 12: Q&A -->
+        <div class="slide h-full w-full bg-gradient-sgl flex-col justify-center items-center text-white p-8">
+            <div class="text-center fade-in-content">
+                <h2 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-4">Q&A</h2>
+                <p class="text-xl md:text-3xl font-light text-gray-200">Thank You</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Navigation -->
+    <footer class="flex-shrink-0 bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <button id="prevBtn" class="inline-flex items-center px-4 py-2 border border-slate-300 text-sm font-medium rounded-md text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50 transition-opacity"><svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>Previous</button>
+                <div class="flex-grow mx-4"><div class="w-full bg-slate-200 rounded-full h-2.5"><div id="progressBar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-out"></div></div></div>
+                <button id="nextBtn" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Next<svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+          try {
+            const presentation = {
+                slides: document.querySelectorAll('.slide'),
+                prevBtn: document.getElementById('prevBtn'),
+                nextBtn: document.getElementById('nextBtn'),
+                progressBar: document.getElementById('progressBar'),
+                currentSlide: 0,
+                charts: {},
+
+                init() {
+                    this.totalSlides = this.slides.length;
+                    this.attachEventListeners();
+                    this.slides[0].classList.add('active');
+                    this.showSlide(0);
+                },
+
+                attachEventListeners() {
+                    this.prevBtn.addEventListener('click', () => this.changeSlide(-1));
+                    this.nextBtn.addEventListener('click', () => this.changeSlide(1));
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'ArrowRight') this.changeSlide(1);
+                        if (e.key === 'ArrowLeft') this.changeSlide(-1);
+                    });
+                },
+
+                changeSlide(direction) {
+                    const newIndex = this.currentSlide + direction;
+                    if (newIndex >= 0 && newIndex < this.totalSlides) {
+                        this.showSlide(newIndex);
+                    }
+                },
+                
+                showSlide(index) {
+                    this.slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+                    this.currentSlide = index;
+                    this.updateControls();
+                    this.initChartForSlide(index);
+                },
+
+                updateControls() {
+                    this.prevBtn.disabled = this.currentSlide === 0;
+                    this.nextBtn.disabled = this.currentSlide === this.totalSlides - 1;
+                    const progress = ((this.currentSlide + 1) / this.totalSlides) * 100;
+                    this.progressBar.style.width = `${progress}%`;
+                },
+
+                initChartForSlide(index) {
+                    if (this.charts[index]) return;
+                    const chartInitializers = {
+                        1: () => this.createPerformanceChart('summaryPerformanceChart'),
+                        2: () => this.createMarketGrowthChart(),
+                        3: () => this.createFreightModeChart(),
+                        4: () => this.createModeComparisonChart(),
+                        6: () => this.createPerformanceChart('performanceChart'),
+                        9: () => this.createSustainabilityChart(),
+                        10: () => this.setupSimulator(),
+                    };
+                    const initializer = chartInitializers[index];
+                    if (initializer) {
+                        setTimeout(() => { this.charts[index] = initializer(); }, 200);
+                    }
+                },
+                createMarketGrowthChart: () => { /* ... */ },
+                createFreightModeChart: () => { /* ... */ },
+                createModeComparisonChart: () => { /* ... */ },
+                createPerformanceChart: () => { /* ... */ },
+                createSustainabilityChart: () => { /* ... */ },
+                
+                setupSimulator() {
+                    const slider = document.getElementById('investmentSlider');
+                    if (!slider) return;
+                    this.charts[10] = this.createSimulatorChart();
+                    
+                    document.querySelectorAll('#investmentSlider, input[name="focus"], input[name="corridor"]').forEach(el => {
+                        el.addEventListener('input', this.updateSimulator.bind(this));
+                    });
+                    this.updateSimulator();
+                },
+
+                updateSimulator() {
+                    const investment = parseInt(document.getElementById('investmentSlider').value);
+                    const focus = document.querySelector('input[name="focus"]:checked').value;
+                    const corridors = Array.from(document.querySelectorAll('input[name="corridor"]:checked')).map(el => el.value);
+
+                    const capital = { 1: 25, 2: 50, 3: 100 };
+                    document.getElementById('investmentLabel').textContent = `€${capital[investment]}M`;
+                    
+                    let base = { revenue: 50, margin: 8, share: 0.5, resilience: 6, esg: 75, opex: 15 };
+                    
+                    base.revenue *= (investment * 0.9);
+                    base.share *= (investment * 0.9);
+                    base.resilience += investment;
+                    base.opex *= (investment * 0.8);
+                    
+                    const corridorCount = corridors.length > 0 ? corridors.length : 1;
+                    const corridorMultiplier = 1 + (corridorCount - 1) * 0.4;
+                    base.revenue *= corridorMultiplier;
+                    base.share *= corridorMultiplier;
+                    base.margin -= (corridorCount - 1);
+                    base.opex += (corridorCount -1) * 10;
+
+                    if (focus === 'ltl') { base.margin += 4; base.revenue *= 0.9; base.opex += 5;}
+                    if (focus === 'ftl') { base.margin -= 2; base.revenue *= 1.2; base.resilience -= 1;}
+                    if (focus === 'ev') { base.margin += 1; base.esg += 15; base.revenue *= 1.1; base.opex += 3; }
+
+                    const totalProfit = (base.revenue * (base.margin / 100)) - base.opex;
+                    this.updateSimulatorChart(base.revenue, totalProfit, base.share);
+
+                    base.resilience = Math.min(10, base.resilience);
+                    const esgScores = { 90: 'A+', 80: 'A', 70: 'B+', 60: 'B' };
+                    const esgScoreEntry = Object.entries(esgScores).find(([score, _]) => base.esg >= parseInt(score));
+                    const esgScore = esgScoreEntry ? esgScoreEntry[1] : 'C';
+
+                    const resilienceGauge = document.getElementById('resilienceGauge');
+                    if(resilienceGauge) resilienceGauge.style.strokeDashoffset = 100 - (base.resilience * 10);
+                    document.getElementById('resilienceOutput').textContent = base.resilience.toFixed(1);
+
+                    const esgGauge = document.getElementById('esgGauge');
+                    if(esgGauge) esgGauge.style.strokeDashoffset = 100 - (base.esg);
+                    document.getElementById('esgOutput').textContent = esgScore;
+                    
+                    let riskText = "";
+                    if (investment === 3 && corridors.length > 2) riskText = "High execution risk due to aggressive, multi-corridor expansion and high cash burn.";
+                    else if (focus === 'ltl' && investment < 2) riskText = "Risk of being outcompeted in complex LTL market due to insufficient tech/network investment.";
+                    else if (focus === 'ev' && investment < 3) riskText = "Premium EV strategy is capital-intensive; insufficient investment risks poor service levels and undermines the premium branding.";
+                    else if (corridors.length < 1) riskText = "The initiative cannot launch without a geographical focus. Please select at least one corridor.";
+                    else riskText = "A balanced approach. Moderate market adoption and competitive risks are present. Success will depend on strong operational execution.";
+                    
+                    document.getElementById('riskOutput').textContent = riskText;
+                },
+
+                createSimulatorChart() {
+                    const canvas = document.getElementById('simulatorChart');
+                    if (!canvas) return null;
+                    return new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: ['Ann. Revenue (€M)', 'Ann. Profit (€M)', 'Market Share (%)'],
+                            datasets: [{
+                                data: [0,0,0],
+                                backgroundColor: ['#3b82f6', '#10b981', '#6366f1'],
+                                borderRadius: 4,
+                            }]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+                            plugins: { legend: { display: false } },
+                            scales: { x: { grid: { color: '#4b5563' }, ticks: { color: '#9ca3af' } }, y: { grid: { display: false }, ticks: { color: 'white' } } }
+                        }
+                    });
+                },
+
+                updateSimulatorChart(revenue, profit, share) {
+                    const chart = this.charts[10];
+                    if (!chart) return;
+                    chart.data.datasets[0].data = [revenue.toFixed(0), profit.toFixed(0), share.toFixed(1)];
+                    chart.update();
+                }
+            };
+            
+            // Re-assign createChart functions
+            presentation.createPerformanceChart = (canvasId) => { const canvas = document.getElementById(canvasId); if (!canvas) return null; return new Chart(canvas.getContext('2d'), { type: 'bar', data: { labels: ['2022', '2023'], datasets: [{ label: 'Revenue', data: [3332, 2022], backgroundColor: '#ef4444', yAxisID: 'y', borderRadius: 5 }, { label: 'Gross Profit', data: [471, 469], backgroundColor: '#22c55e', yAxisID: 'y', borderRadius: 5 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, position: 'left', title: { display: true, text: 'Amount in € Million', color: '#4b5563' }, grid: { color: '#e5e7eb' }, ticks: {color: '#6b7280'} }, x: { grid: { display: false }, ticks: {color: '#6b7280'} } }, plugins: { legend: { position: 'bottom', labels: {color: '#4b5563'} } } } });};
+            presentation.createMarketGrowthChart = () => { const canvas = document.getElementById('marketGrowthChart'); if (!canvas) return null; return new Chart(canvas.getContext('2d'), { type: 'bar', data: { labels: ['2023', '2030 (Est.)'], datasets: [{ label: 'Market Size (US$ Billion)', data: [120, 160], backgroundColor: ['rgba(59, 130, 246, 0.6)', 'rgba(37, 99, 235, 0.8)'], borderColor: ['#3b82f6', '#2563eb'], borderWidth: 1, borderRadius: 5 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#e5e7eb' }, ticks: { color: '#6b7280', callback: value => `$${value}B` } } , x: { grid: { display: false }, ticks: { color: '#6b7280' } }} } }); };
+            presentation.createFreightModeChart = () => { const canvas = document.getElementById('freightModeChart'); if (!canvas) return null; return new Chart(canvas.getContext('2d'), { type: 'bar', data: { labels: ['Myanmar', 'Laos', 'Vietnam', 'Cambodia', 'Thailand', 'Indonesia', 'Philippines', 'Malaysia', 'Singapore'], datasets: [ { label: 'Road', data: [60, 63, 84, 74, 86, 92, 98, 84, 11], backgroundColor: '#3b82f6' }, { label: 'Rail', data: [0, 0, 3, 0, 4, 1, 0, 2, 0], backgroundColor: '#64748b' }, { label: 'Water', data: [19, 37, 10, 12, 5, 6, 2, 12, 56], backgroundColor: '#0ea5e9' }, { label: 'Air', data: [21, 0, 3, 14, 5, 1, 0, 2, 33], backgroundColor: '#a855f7' } ] }, options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', scales: { x: { stacked: true, max: 100, ticks: { callback: (value) => value + '%' } }, y: { stacked: true } }, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${context.raw}%` } } } } }); };
+            presentation.createModeComparisonChart = () => { const canvas = document.getElementById('modeComparisonChart'); if (!canvas) return null; return new Chart(canvas.getContext('2d'), { type: 'radar', data: { labels: ['Speed', 'Cost-Effectiveness', 'Flexibility', 'Bulk Capacity', 'Carbon Footprint'], datasets: [{ label: 'Road', data: [3, 4, 5, 2, 2], backgroundColor: 'rgba(59, 130, 246, 0.2)', borderColor: 'rgba(59, 130, 246, 1)', pointBackgroundColor: 'rgba(59, 130, 246, 1)', }, { label: 'Sea', data: [1, 5, 1, 5, 4], backgroundColor: 'rgba(13, 148, 136, 0.2)', borderColor: 'rgba(13, 148, 136, 1)', pointBackgroundColor: 'rgba(13, 148, 136, 1)', }, { label: 'Air', data: [5, 1, 3, 1, 1], backgroundColor: 'rgba(168, 85, 247, 0.2)', borderColor: 'rgba(168, 85, 247, 1)', pointBackgroundColor: 'rgba(168, 85, 247, 1)', }, { label: 'Rail', data: [2, 3, 2, 4, 3], backgroundColor: 'rgba(100, 116, 139, 0.2)', borderColor: 'rgba(100, 116, 139, 1)', pointBackgroundColor: 'rgba(100, 116, 139, 1)', }] }, options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 5, pointLabels: { font: { size: 14 } }, grid: { color: '#e5e7eb' }, angleLines: { color: '#e5e7eb' } } }, plugins: { legend: { position: 'top', labels: { font: { size: 14 }} } } } }); };
+            presentation.createSustainabilityChart = () => { const canvas = document.getElementById('sustainabilityChart'); if (!canvas) return null; return new Chart(canvas.getContext('2d'), { type: 'doughnut', data: { labels: ['Providers Offering Sustainability Services', 'Providers Not Offering'], datasets: [{ data: [7, 8], backgroundColor: ['#10b981', '#e5e7eb'], borderColor: ['#ffffff'], borderWidth: 4, }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: {color: '#4b5563'} }, tooltip: { callbacks: { label: function(c){return `${c.label}: ${((c.raw/c.chart.getDatasetMeta(0).total)*100).toFixed(1)}%`} } } } } }); };
+            
+            presentation.init();
+
+          } catch (error) {
+            console.error("An error occurred while initializing the presentation:", error);
+            document.body.innerHTML = '<div style="padding: 2rem; text-align: center; font-family: sans-serif;"><h1>An error occurred</h1><p>Could not load the presentation. Please check the browser console for details.</p></div>';
+          }
+        });
+    </script>
+</body>
+</html>
+
